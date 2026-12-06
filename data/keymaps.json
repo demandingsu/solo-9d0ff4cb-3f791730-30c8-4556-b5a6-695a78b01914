@@ -1,0 +1,658 @@
+{
+  "old": {
+    "panels": {
+      "edit": {
+        "name": "译文编辑",
+        "bindings": [
+          {
+            "id": "b-5d4ccfa1",
+            "keys": [
+              "s"
+            ],
+            "command": "保存译文",
+            "target": null
+          },
+          {
+            "id": "b-ae5b939d",
+            "keys": [
+              "c"
+            ],
+            "command": "复制选中译文",
+            "target": null
+          },
+          {
+            "id": "b-caa3ae47",
+            "keys": [
+              "x"
+            ],
+            "command": "剪切选中译文",
+            "target": null
+          },
+          {
+            "id": "b-0ae96ee2",
+            "keys": [
+              "v"
+            ],
+            "command": "粘贴译文",
+            "target": null
+          },
+          {
+            "id": "b-6d7d12db",
+            "keys": [
+              "z"
+            ],
+            "command": "撤销上一步",
+            "target": null
+          },
+          {
+            "id": "b-08cb9a53",
+            "keys": [
+              "Enter"
+            ],
+            "command": "确认当前句段",
+            "target": null
+          },
+          {
+            "id": "b-0834039d",
+            "keys": [
+              "?"
+            ],
+            "command": "查看快捷键帮助",
+            "target": "settings"
+          },
+          {
+            "id": "b-e9f4ad7e",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "跳到首句段",
+            "target": "edit"
+          },
+          {
+            "id": "b-85c1464a",
+            "keys": [
+              "g",
+              "t"
+            ],
+            "command": "打开术语库面板",
+            "target": "term"
+          },
+          {
+            "id": "b-862e1417",
+            "keys": [
+              "g",
+              "m"
+            ],
+            "command": "打开翻译记忆面板",
+            "target": "memory"
+          },
+          {
+            "id": "b-b9a9ba44",
+            "keys": [
+              "g",
+              "f"
+            ],
+            "command": "打开查找替换面板",
+            "target": "find"
+          },
+          {
+            "id": "b-f99d031f",
+            "keys": [
+              "d",
+              "d"
+            ],
+            "command": "删除当前句段",
+            "target": "edit"
+          },
+          {
+            "id": "b-5abefcf3",
+            "keys": [
+              "q",
+              "q"
+            ],
+            "command": "切换专注模式",
+            "target": "edit"
+          }
+        ]
+      },
+      "term": {
+        "name": "术语库",
+        "bindings": [
+          {
+            "id": "b-c386708d",
+            "keys": [
+              "a"
+            ],
+            "command": "添加术语",
+            "target": null
+          },
+          {
+            "id": "b-6d5e4667",
+            "keys": [
+              "e"
+            ],
+            "command": "编辑术语条目",
+            "target": null
+          },
+          {
+            "id": "b-27c1d80f",
+            "keys": [
+              "c"
+            ],
+            "command": "复制术语译文",
+            "target": null
+          },
+          {
+            "id": "b-b1a1f13f",
+            "keys": [
+              "Enter"
+            ],
+            "command": "插入术语到译文",
+            "target": null
+          },
+          {
+            "id": "b-7a3ac842",
+            "keys": [
+              "Esc"
+            ],
+            "command": "返回译文编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-b0909922",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "跳到术语库顶部",
+            "target": "term"
+          },
+          {
+            "id": "b-3743e5e2",
+            "keys": [
+              "d",
+              "d"
+            ],
+            "command": "删除选中术语",
+            "target": "term"
+          }
+        ]
+      },
+      "memory": {
+        "name": "翻译记忆",
+        "bindings": [
+          {
+            "id": "b-39b01e2b",
+            "keys": [
+              "s"
+            ],
+            "command": "搜索记忆库",
+            "target": null
+          },
+          {
+            "id": "b-2b9d64b2",
+            "keys": [
+              "u"
+            ],
+            "command": "插入最佳匹配译文",
+            "target": null
+          },
+          {
+            "id": "b-35d1e7f6",
+            "keys": [
+              "Enter"
+            ],
+            "command": "插入选中记忆",
+            "target": null
+          },
+          {
+            "id": "b-e58e8e7e",
+            "keys": [
+              "Esc"
+            ],
+            "command": "返回译文编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-539e3a62",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "跳到记忆库顶部",
+            "target": "memory"
+          }
+        ]
+      },
+      "find": {
+        "name": "查找替换",
+        "bindings": [
+          {
+            "id": "b-47d69790",
+            "keys": [
+              "Enter"
+            ],
+            "command": "查找下一处",
+            "target": null
+          },
+          {
+            "id": "b-c1a55fae",
+            "keys": [
+              "Shift+Enter"
+            ],
+            "command": "查找上一处",
+            "target": null
+          },
+          {
+            "id": "b-e04acfe7",
+            "keys": [
+              "r"
+            ],
+            "command": "替换当前匹配",
+            "target": null
+          },
+          {
+            "id": "b-2d231f31",
+            "keys": [
+              "a"
+            ],
+            "command": "全部替换",
+            "target": null
+          },
+          {
+            "id": "b-5b8ef978",
+            "keys": [
+              "Esc"
+            ],
+            "command": "关闭查找并返回编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-67e79523",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "跳到第一个匹配",
+            "target": "find"
+          }
+        ]
+      },
+      "settings": {
+        "name": "偏好设置",
+        "bindings": [
+          {
+            "id": "b-af1cde52",
+            "keys": [
+              "s"
+            ],
+            "command": "保存设置",
+            "target": null
+          },
+          {
+            "id": "b-43d807a3",
+            "keys": [
+              "t"
+            ],
+            "command": "切换明暗主题",
+            "target": null
+          },
+          {
+            "id": "b-bf3f7fe9",
+            "keys": [
+              "l"
+            ],
+            "command": "切换界面语言",
+            "target": null
+          },
+          {
+            "id": "b-0a1c8e84",
+            "keys": [
+              "Esc"
+            ],
+            "command": "返回译文编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-20de4958",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "跳到设置顶部",
+            "target": "settings"
+          }
+        ]
+      }
+    }
+  },
+  "new": {
+    "panels": {
+      "edit": {
+        "name": "译文编辑",
+        "bindings": [
+          {
+            "id": "b-3aaf1e69",
+            "keys": [
+              "s"
+            ],
+            "command": "保存译文",
+            "target": null
+          },
+          {
+            "id": "b-04c32519",
+            "keys": [
+              "c"
+            ],
+            "command": "复制选中译文",
+            "target": null
+          },
+          {
+            "id": "b-4be88e4f",
+            "keys": [
+              "x"
+            ],
+            "command": "剪切选中译文",
+            "target": null
+          },
+          {
+            "id": "b-cb8f6826",
+            "keys": [
+              "v"
+            ],
+            "command": "粘贴译文",
+            "target": null
+          },
+          {
+            "id": "b-627aa08a",
+            "keys": [
+              "z"
+            ],
+            "command": "撤销上一步",
+            "target": null
+          },
+          {
+            "id": "b-7588e6ef",
+            "keys": [
+              "Enter"
+            ],
+            "command": "确认当前句段",
+            "target": null
+          },
+          {
+            "id": "b-32d5a227",
+            "keys": [
+              "?"
+            ],
+            "command": "查看快捷键帮助",
+            "target": "settings"
+          },
+          {
+            "id": "b-74e17c6e",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "打开术语库面板",
+            "target": "term"
+          },
+          {
+            "id": "b-dcc90b68",
+            "keys": [
+              "g",
+              "t"
+            ],
+            "command": "打开翻译记忆面板",
+            "target": "memory"
+          },
+          {
+            "id": "b-fbcfd67f",
+            "keys": [
+              "g",
+              "m"
+            ],
+            "command": "打开术语库面板",
+            "target": "term"
+          },
+          {
+            "id": "b-bc43c414",
+            "keys": [
+              "g",
+              "f"
+            ],
+            "command": "打开查找替换面板",
+            "target": "find"
+          },
+          {
+            "id": "b-d32aded4",
+            "keys": [
+              "g",
+              "h"
+            ],
+            "command": "打开快捷键指南",
+            "target": "settings"
+          },
+          {
+            "id": "b-f6465bd7",
+            "keys": [
+              "d",
+              "d"
+            ],
+            "command": "删除当前句段",
+            "target": "edit"
+          }
+        ]
+      },
+      "term": {
+        "name": "术语库",
+        "bindings": [
+          {
+            "id": "b-af9b30b1",
+            "keys": [
+              "a"
+            ],
+            "command": "添加术语",
+            "target": null
+          },
+          {
+            "id": "b-9d0862ef",
+            "keys": [
+              "e"
+            ],
+            "command": "编辑术语条目",
+            "target": null
+          },
+          {
+            "id": "b-2d25c6aa",
+            "keys": [
+              "c"
+            ],
+            "command": "复制术语译文",
+            "target": null
+          },
+          {
+            "id": "b-ac565e70",
+            "keys": [
+              "Enter"
+            ],
+            "command": "插入术语到译文",
+            "target": null
+          },
+          {
+            "id": "b-f690fb9d",
+            "keys": [
+              "Esc"
+            ],
+            "command": "返回译文编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-987a1c7f",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "批量导入术语",
+            "target": "term"
+          },
+          {
+            "id": "b-193e2042",
+            "keys": [
+              "d",
+              "d"
+            ],
+            "command": "删除选中术语",
+            "target": "term"
+          }
+        ]
+      },
+      "memory": {
+        "name": "翻译记忆",
+        "bindings": [
+          {
+            "id": "b-7f9ce3d6",
+            "keys": [
+              "s"
+            ],
+            "command": "搜索记忆库",
+            "target": null
+          },
+          {
+            "id": "b-e1a4fd3c",
+            "keys": [
+              "u"
+            ],
+            "command": "插入最佳匹配译文",
+            "target": null
+          },
+          {
+            "id": "b-99898049",
+            "keys": [
+              "Enter"
+            ],
+            "command": "插入选中记忆",
+            "target": null
+          },
+          {
+            "id": "b-ccf3005c",
+            "keys": [
+              "Esc"
+            ],
+            "command": "返回译文编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-04e5bd34",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "清空搜索条件",
+            "target": "memory"
+          }
+        ]
+      },
+      "find": {
+        "name": "查找替换",
+        "bindings": [
+          {
+            "id": "b-ed5ca1c3",
+            "keys": [
+              "Enter"
+            ],
+            "command": "查找下一处",
+            "target": null
+          },
+          {
+            "id": "b-50fcdb05",
+            "keys": [
+              "Shift+Enter"
+            ],
+            "command": "查找上一处",
+            "target": null
+          },
+          {
+            "id": "b-2a87795b",
+            "keys": [
+              "r"
+            ],
+            "command": "替换当前匹配",
+            "target": null
+          },
+          {
+            "id": "b-bc35d4bf",
+            "keys": [
+              "a"
+            ],
+            "command": "全部替换",
+            "target": null
+          },
+          {
+            "id": "b-21f7f2d8",
+            "keys": [
+              "Esc"
+            ],
+            "command": "关闭查找并返回编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-7ab90ecd",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "跳到第一个匹配",
+            "target": "find"
+          }
+        ]
+      },
+      "settings": {
+        "name": "偏好设置",
+        "bindings": [
+          {
+            "id": "b-fe57c4a3",
+            "keys": [
+              "s"
+            ],
+            "command": "保存设置",
+            "target": null
+          },
+          {
+            "id": "b-cf705b73",
+            "keys": [
+              "t"
+            ],
+            "command": "切换明暗主题",
+            "target": null
+          },
+          {
+            "id": "b-b8510f0a",
+            "keys": [
+              "l"
+            ],
+            "command": "切换界面语言",
+            "target": null
+          },
+          {
+            "id": "b-c078d791",
+            "keys": [
+              "Esc"
+            ],
+            "command": "返回译文编辑",
+            "target": "edit"
+          },
+          {
+            "id": "b-a34fd407",
+            "keys": [
+              "g",
+              "g"
+            ],
+            "command": "重置全部设置",
+            "target": "settings"
+          }
+        ]
+      }
+    }
+  }
+}

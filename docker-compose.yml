@@ -1,0 +1,15 @@
+services:
+  keymap-diff:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: keymap-diff:latest
+    container_name: keymap-diff
+    ports:
+      - "8000:8000"
+    volumes:
+      # 键表持久化到宿主机 ./data，网页上的保存/重置直接反映在该文件
+      - ./data:/app/data
+    environment:
+      - KEYMAP_DATA=/app/data/keymaps.json
+    restart: unless-stopped

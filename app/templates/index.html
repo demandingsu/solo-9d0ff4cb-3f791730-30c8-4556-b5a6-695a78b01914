@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>译文编辑器键表差异排查台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">⌨</div>
+    <div class="brand-text">
+      <h1>译文编辑器键表差异排查台</h1>
+      <p class="subtitle">录入新旧两版各面板键表 · BFS 搜索最短误触按键串 · 网页逐键双版重放</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="saveStatus" class="save-status" role="status"></span>
+    <button id="btnReset" class="btn btn-ghost" type="button">↺ 恢复示例数据</button>
+    <button id="btnSave" class="btn btn-primary" type="button">💾 保存键表</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="card control-bar" aria-label="搜索控制">
+    <div class="control-group">
+      <label for="startPanel">起始面板</label>
+      <select id="startPanel" aria-describedby="startPanelHint"></select>
+      <span id="startPanelHint" class="hint">两版从同一面板出发；面板仅存在于某一版时，该版在该面板视为空键表。</span>
+    </div>
+    <label class="checkbox-line">
+      <input type="checkbox" id="compareTarget">
+      <span>把「执行后切换的面板不同」也计为差异（默认只比较同一步触发的命令）</span>
+    </label>
+    <div class="control-spacer"></div>
+    <button id="btnSearch" class="btn btn-accent btn-lg" type="button">🔍 查找最短差异按键串</button>
+  </section>
+
+  <div id="validationBanner" class="banner banner-error hidden" role="alert">
+    <strong>键表校验未通过：</strong>
+    <ul id="validationErrors"></ul>
+  </div>
+
+  <section class="editors-grid" aria-label="键表录入">
+    <!-- 旧版 -->
+    <article class="version-card" data-version="old">
+      <header class="version-head head-old">
+        <div class="version-title">
+          <h2>旧版键表</h2>
+          <span class="ver-tag tag-old">OLD · 维护者想对照的老键表</span>
+        </div>
+        <div class="panel-tabs" data-role="tabs" role="tablist"></div>
+        <div class="panel-actions">
+          <button class="btn btn-small" type="button" data-action="add-panel">＋ 新面板</button>
+          <button class="btn btn-small btn-danger-ghost" type="button" data-action="delete-panel">删除当前面板</button>
+        </div>
+        <div class="add-panel-form hidden" data-role="add-panel-form">
+          <input type="text" data-role="new-panel-id" maxlength="40" placeholder="面板 id，如 review（英文）">
+          <input type="text" data-role="new-panel-name" maxlength="40" placeholder="面板名称，如 审校面板">
+          <button class="btn btn-small btn-primary" type="button" data-action="confirm-add-panel">添加</button>
+          <button class="btn btn-small" type="button" data-action="cancel-add-panel">取消</button>
+        </div>
+      </header>
+      <div class="table-wrap">
+        <table class="binding-table">
+          <thead>
+            <tr>
+              <th class="col-key">第一键</th>
+              <th class="col-key">第二键<br><span class="th-sub">单键留空</span></th>
+              <th class="col-cmd">执行命令</th>
+              <th class="col-target">执行后切到面板</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody data-role="rows"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-block" type="button" data-action="add-binding">＋ 添加一条命令</button>
+      <p class="rule-hint">约束：同一版本同一面板内，一个键序列只绑一条命令；序列最多两键。处理首键时，有单键命令立即执行，否则仅在它是两键序列开头时等待续键。</p>
+    </article>
+
+    <!-- 新版 -->
+    <article class="version-card" data-version="new">
+      <header class="version-head head-new">
+        <div class="version-title">
+          <h2>新版键表</h2>
+          <span class="ver-tag tag-new">NEW · 换键表后的当前版本</span>
+        </div>
+        <div class="panel-tabs" data-role="tabs" role="tablist"></div>
+        <div class="panel-actions">
+          <button class="btn btn-small" type="button" data-action="add-panel">＋ 新面板</button>
+          <button class="btn btn-small btn-danger-ghost" type="button" data-action="delete-panel">删除当前面板</button>
+        </div>
+        <div class="add-panel-form hidden" data-role="add-panel-form">
+          <input type="text" data-role="new-panel-id" maxlength="40" placeholder="面板 id，如 review（英文）">
+          <input type="text" data-role="new-panel-name" maxlength="40" placeholder="面板名称，如 审校面板">
+          <button class="btn btn-small btn-primary" type="button" data-action="confirm-add-panel">添加</button>
+          <button class="btn btn-small" type="button" data-action="cancel-add-panel">取消</button>
+        </div>
+      </header>
+      <div class="table-wrap">
+        <table class="binding-table">
+          <thead>
+            <tr>
+              <th class="col-key">第一键</th>
+              <th class="col-key">第二键<br><span class="th-sub">单键留空</span></th>
+              <th class="col-cmd">执行命令</th>
+              <th class="col-target">执行后切到面板</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody data-role="rows"></tbody>
+        </table>
+      </div>
+      <button class="btn btn-block" type="button" data-action="add-binding">＋ 添加一条命令</button>
+      <p class="rule-hint">续键匹配两键序列就执行；不匹配时，把续键当作首键重新处理（单键优先，否则判断是否为新的两键开头）。</p>
+    </article>
+  </section>
+
+  <section class="result-section" aria-label="搜索与重放结果">
+    <div id="searchBanner" class="banner banner-idle" aria-live="polite">
+      <span class="banner-icon">🧭</span>
+      <div class="banner-body">
+        <strong>尚未搜索</strong>
+        <span>选择起始面板后，点击「查找最短差异按键串」。搜索使用两版键表中出现过的全部键，在联合状态空间上做 BFS。</span>
+      </div>
+    </div>
+
+    <div class="card replay-card">
+      <div class="replay-setup">
+        <h2>逐键重放</h2>
+        <div class="sequence-editor">
+          <div class="chips" id="sequenceChips" aria-label="当前按键串"></div>
+          <div class="seq-input-row">
+            <input id="keyTextInput" type="text" maxlength="200"
+                   placeholder="录入按键串：单字符可连写（gg）；多字符键或空格分隔（g t / Shift+Enter）">
+            <button id="btnAddTextKey" class="btn btn-small btn-primary" type="button">添加到串</button>
+            <button id="btnCopySeq" class="btn btn-small" type="button">复制串</button>
+            <button id="btnClearSeq" class="btn btn-small btn-ghost" type="button">清空</button>
+          </div>
+          <div class="keyboard-label">键表中出现过的键（点击即追加并立即重放）：</div>
+          <div id="keyboard" class="keyboard"></div>
+          <div class="preset-row">
+            <span class="hint">演示序列：</span>
+            <button class="chip-btn" type="button" data-seq="gg"><b>gg</b> 最短差异</button>
+            <button class="chip-btn" type="button" data-seq="gt"><b>g t</b> 面板重排</button>
+            <button class="chip-btn" type="button" data-seq="gm"><b>g m</b> 命令互换</button>
+            <button class="chip-btn" type="button" data-seq="g x"><b>g x</b> 续键失配重处理</button>
+            <button class="chip-btn" type="button" data-seq="g x q q"><b>g x q q</b> 长链</button>
+            <button class="chip-btn" type="button" data-seq="q q"><b>q q</b> 旧有新删</button>
+            <button class="chip-btn" type="button" data-seq="Esc g g"><b>Esc g g</b> 跨面板可达</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-bar">
+        <button id="btnResetStep" class="btn btn-small" type="button" title="回到第 0 步">⏮ 重置</button>
+        <button id="btnPrevStep" class="btn btn-small" type="button">◀ 上一步</button>
+        <button id="btnNextStep" class="btn btn-small btn-primary" type="button">下一步 ▶</button>
+        <button id="btnPlay" class="btn btn-small" type="button">▶ 自动播放</button>
+        <input type="range" id="stepScrub" min="0" max="0" step="1" value="0" aria-label="步骤进度">
+        <span class="step-counter" id="stepCounter">0 / 0</span>
+      </div>
+
+      <div class="replay-grid">
+        <div class="replay-side" data-version="old">
+          <header class="replay-side-head head-old">
+            <h3>旧版实际响应</h3>
+            <div class="state-line">
+              <span class="panel-badge">当前面板：<b data-role="current-panel">—</b></span>
+              <span class="pending-badge hidden" data-role="pending">等待续键：<b></b></span>
+            </div>
+            <div class="current-command" data-role="current-command">
+              <span class="cmd-placeholder">尚未开始重放</span>
+            </div>
+          </header>
+          <div class="log-wrap">
+            <table class="step-log">
+              <thead>
+                <tr><th>#</th><th>键</th><th>处理</th><th>触发命令 / 说明</th><th>匹配序列</th><th>后面板</th></tr>
+              </thead>
+              <tbody data-role="log"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="replay-side" data-version="new">
+          <header class="replay-side-head head-new">
+            <h3>新版实际响应</h3>
+            <div class="state-line">
+              <span class="panel-badge">当前面板：<b data-role="current-panel">—</b></span>
+              <span class="pending-badge hidden" data-role="pending">等待续键：<b></b></span>
+            </div>
+            <div class="current-command" data-role="current-command">
+              <span class="cmd-placeholder">尚未开始重放</span>
+            </div>
+          </header>
+          <div class="log-wrap">
+            <table class="step-log">
+              <thead>
+                <tr><th>#</th><th>键</th><th>处理</th><th>触发命令 / 说明</th><th>匹配序列</th><th>后面板</th></tr>
+              </thead>
+              <tbody data-role="log"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card docs-card">
+    <details>
+      <summary>📖 处理规则与搜索算法（点击展开）</summary>
+      <div class="docs-body">
+        <h3>逐键处理规则（两版各自独立状态机）</h3>
+        <ol>
+          <li>每个版本维护「当前面板」和「待续首键」。起始时两版都位于所选起始面板，无待续键。</li>
+          <li>处理一个键时，若存在待续首键 <code>p</code>：先查当前面板是否绑定了两键序列 <code>p + 本次键</code>；命中则执行该命令，并按命令的「执行后切到面板」切换面板、清空待续状态。</li>
+          <li>续键未命中任何两键序列时，<strong>把本次续键当作首键重新处理</strong>：当前面板有该键的单键命令就立即执行；否则若它是某个两键序列的开头则等待续键；都不是则无动作。</li>
+          <li>没有待续首键时，直接按首键规则处理：单键命令优先立即执行；否则仅当它是两键序列开头时等待；否则无动作。</li>
+        </ol>
+        <h3>最短差异搜索</h3>
+        <p>搜索在两版的<strong>联合状态</strong> <code>(旧面板, 旧待续键, 新面板, 新待续键)</code> 上做 BFS，边标签为两版键表中出现过的全部键（并集，可在 API 中切换范围）。每条边让两版同时处理同一个键，并比较该步实际触发的命令身份：命令不同、或一边执行命令而另一边等待/无动作，都算命中。BFS 按按键串长度分层、键按确定顺序遍历，因此命中的是<strong>最短且字典序最小</strong>的按键串；访问过的联合状态不重复展开，搜索必然终止且完备。</p>
+        <h3>API 速览</h3>
+        <ul>
+          <li><code>GET /api/document</code> 读取已保存键表；<code>PUT /api/document</code> 校验并保存；<code>POST /api/document/reset</code> 恢复示例。</li>
+          <li><code>POST /api/search</code>：body 含 <code>start_panel</code> 与可选 <code>document</code>（不传则用已保存文档），返回最短差异串与双版轨迹。</li>
+          <li><code>POST /api/replay</code>：body 含 <code>start_panel</code>、<code>keys</code>（数组）或 <code>key_text</code>，返回逐步轨迹与对比。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>译文编辑器键表差异排查台 · Flask + 原生 JS · 核心引擎无第三方依赖，配套 pytest 与 Docker Compose</span>
+</footer>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
