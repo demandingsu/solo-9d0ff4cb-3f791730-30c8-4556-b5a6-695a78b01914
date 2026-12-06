@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新版快捷键练习 · 译文编辑器键表差异排查台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/practice.css">
+</head>
+<body class="practice-body">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">🎓</div>
+    <div class="brand-text">
+      <h1>新版快捷键练习</h1>
+      <p class="subtitle">基于已保存的新版键表 · 沿面板切换组题 · 每题最多两键 · 整串只触发一个命令且命令与到达面板都对才算通过</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a class="btn btn-ghost" href="/">↩ 返回键表编辑 / 差异排查</a>
+  </div>
+</header>
+
+<main class="container practice-container">
+
+  <section class="card practice-setup-card" aria-label="练习设置">
+    <div class="control-group">
+      <label for="practiceStartPanel">起始面板（取自已保存的新版键表）</label>
+      <select id="practiceStartPanel"></select>
+      <span class="hint">题目从该面板出发，沿命令执行后的面板切换逐题衔接；保存键表后点「刷新已保存键表」即可用新版接着练。</span>
+    </div>
+    <div class="control-group count-group">
+      <label for="practiceCount">题目数量（1~20）</label>
+      <input id="practiceCount" type="number" min="1" max="20" step="1" value="5">
+    </div>
+    <div class="practice-setup-actions">
+      <button id="btnStartPractice" class="btn btn-accent btn-lg" type="button">🧭 生成一组练习题</button>
+      <button id="btnReloadDoc" class="btn" type="button">🔄 刷新已保存键表</button>
+    </div>
+  </section>
+
+  <div id="practiceBanner" class="banner banner-idle hidden" role="alert" aria-live="polite"></div>
+
+  <section id="practiceCard" class="card practice-card hidden" aria-label="答题区">
+    <div class="practice-progress">
+      <div id="questionDots" class="question-dots" role="tablist" aria-label="题目进度"></div>
+      <span id="practiceCounter" class="step-counter">第 0 / 0 题</span>
+    </div>
+
+    <div class="question-panel">
+      <div class="question-meta">
+        <span class="panel-badge">起始面板：<b id="qStartPanel">—</b></span>
+        <span class="hint" id="qIndexHint"></span>
+      </div>
+      <div class="question-target">
+        <div class="q-line">
+          <span class="q-label">应执行的命令</span>
+          <strong id="qCommand" class="q-command">—</strong>
+        </div>
+        <div class="q-line">
+          <span class="q-label">应到达的面板</span>
+          <strong id="qTargetPanel" class="q-target">—</strong>
+        </div>
+      </div>
+
+      <div class="answer-area">
+        <div class="answer-chips" id="answerChips" aria-label="本题已输入的键"></div>
+        <div class="answer-actions">
+          <button id="btnSubmitAnswer" class="btn btn-primary" type="button">✅ 提交本题（最多两键）</button>
+          <button id="btnClearAnswer" class="btn btn-ghost" type="button">清空输入</button>
+        </div>
+        <div class="keyboard-label">新版键表中出现过的键（点击追加，每题最多两键）：</div>
+        <div id="practiceKeyboard" class="keyboard"></div>
+      </div>
+
+      <div id="answerFeedback" class="answer-feedback hidden" aria-live="polite"></div>
+    </div>
+
+    <div class="practice-footer">
+      <button id="btnPrevQuestion" class="btn btn-small" type="button">◀ 上一题</button>
+      <div class="control-spacer"></div>
+      <button id="btnHandIn" class="btn btn-accent" type="button" disabled>📝 交卷（用当前已保存新版重判整组）</button>
+      <button id="btnAbandon" class="btn btn-small btn-danger-ghost" type="button">放弃本组，重新选题</button>
+    </div>
+  </section>
+
+  <section class="card docs-card">
+    <details>
+      <summary>📖 练习规则（点击展开）</summary>
+      <div class="docs-body">
+        <ol>
+          <li>题目来自<strong>已保存的新版键表</strong>：选起始面板后，沿命令执行后的面板切换挑命令排成题链，下一题从本题命令的到达面板开始。</li>
+          <li>答题时每题只显示「应执行的命令」与「应到达的面板」，<strong>每题最多输入两个键</strong>。</li>
+          <li>判定沿用现有逐键状态机：整串键必须<strong>恰好执行一个命令</strong>，且触发的命令与到达面板都与题面一致才算答对；答对后自动进入下一题，答错留在原题、原面板，可清空重试。</li>
+          <li>练习途中可以回到主页改键并保存，回来点「刷新已保存键表」即可继续；后续判定与交卷都使用刷新后已保存的新版。</li>
+          <li>交卷时取<strong>当时已保存的新版</strong>，用同一份键表按题序重判每题实际输入的整串键，全部通过才完成练习。</li>
+          <li>若第一道题已失效（其起始面板在新版上已无可用按法），该题及后面的成绩作废，回到该题的起始面板用新版接着练；该题已无可用按法时，提示重新选题。</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>新版快捷键练习 · 与键表差异排查台共用同一份已保存键表（data/keymaps.json）</span>
+</footer>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/static/practice.js"></script>
+</body>
+</html>

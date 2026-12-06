@@ -24,6 +24,13 @@ from .engine import (
     replay,
     validate_document,
 )
+from .practice import (
+    PracticeError,
+    generate_questions,
+    grade_answer,
+    grade_submission,
+    public_questions,
+)
 from .store import DocumentStore
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -47,6 +54,10 @@ def create_app(data_path: str | Path | None = None) -> Flask:
     @app.get("/")
     def index():
         return render_template("index.html")
+
+    @app.get("/practice")
+    def practice_page():
+        return render_template("practice.html")
 
     @app.get("/api/health")
     def health():
@@ -156,10 +167,60 @@ def create_app(data_path: str | Path | None = None) -> Flask:
             return jsonify({"ok": False, "errors": exc.errors}), 400
         return jsonify({"ok": True, "result": result})
 
+    # -------------------------------------------------------------- practice
+    # 练习接口一律使用**已保存**的新版键表（store.load()），不接受内联文档：
+    # 练习途中保存键表后，下一次判定与交卷重判都会自动采用最新保存内容。
+
+    @app.post("/api/practice/questions")
+    def api_practice_questions():
+        body = request.get_json(silent=True) or {}
+        start = body.get("start_panel")
+        if not isinstance(start, str) or not start.strip():
+            return jsonify({"ok": False, "errors": ["请选择起始面板"]}), 400
+        count = body.get("count", 5)
+        if not isinstance(count, int) or not (1 <= count <= 20):
+            return jsonify({"ok": False, "errors": ["题目数量须为 1~20 的整数"]}), 400
+        seed = body.get("seed")
+        if seed is not None and not isinstance(seed, int):
+            return jsonify({"ok": False, "errors": ["seed 必须是整数"]}), 400
+        try:
+            pack = generate_questions(store.load(), start.strip(), count=count, seed=seed)
+        except PracticeError as exc:
+            return jsonify({"ok": False, "errors": exc.args[0]}), 400
+        return jsonify({"ok": True, "practice": public_questions(pack),
+                        "seed": pack["seed"]})
+
+    @app.post("/api/practice/grade")
+    def api_practice_grade():
+        body = request.get_json(silent=True) or {}
+        question = body.get("question")
+        if not isinstance(question, dict):
+            return jsonify({"ok": False, "errors": ["缺少题目 question"]}), 400
+        try:
+            result = grade_answer(store.load(), question, body.get("keys"))
+        except PracticeError as exc:
+            return jsonify({"ok": False, "errors": exc.args[0]}), 400
+        return jsonify({"ok": True, "result": result})
+
+    @app.post("/api/practice/submit")
+    def api_practice_submit():
+        body = request.get_json(silent=True) or {}
+        questions = body.get("questions")
+        answers = body.get("answers")
+        if not isinstance(questions, list) or not isinstance(answers, list):
+            return jsonify({"ok": False, "errors": ["questions 与 answers 必须都是数组"]}), 400
+        try:
+            verdict = grade_submission(store.load(), questions, answers)
+        except PracticeError as exc:
+            return jsonify({"ok": False, "errors": exc.args[0]}), 400
+        return jsonify({"ok": True, "verdict": verdict})
+
     @app.errorhandler(404)
     def not_found(_err):
         if request.path.startswith("/api/"):
             return jsonify({"ok": False, "errors": ["接口不存在"]}), 404
+        if request.path.startswith("/practice"):
+            return render_template("practice.html"), 404
         return render_template("index.html"), 404
 
     @app.errorhandler(413)

@@ -123,6 +123,102 @@ def main() -> int:
     reset = call("POST", "/api/document/reset")
     check("重置恢复示例", "edit" in reset["document"]["old"]["panels"])
 
+    # 8) 新版快捷键练习：组题、判定、交卷、改键后重判与失效作废
+    practice_doc = call("GET", "/api/document")["document"]
+    practice_page = urllib.request.urlopen(BASE + "/practice", timeout=10).read().decode("utf-8")
+    check("练习页可访问且加载 practice.js",
+          "新版快捷键练习" in practice_page and "/static/practice.js" in practice_page)
+
+    gen = call("POST", "/api/practice/questions",
+               {"start_panel": "edit", "count": 5, "seed": 42})
+    questions = gen["practice"]["questions"]
+    check("练习组题返回 1~5 题且题面不含正确按法",
+          1 <= len(questions) <= 5 and all("keys" not in q for q in questions))
+    check("题目从所选起始面板开始", questions[0]["start_panel"] == "edit")
+    # 题链衔接：下一题起始面板 = 上一题到达面板
+    chained = all(
+        nxt["start_panel"] == (prev["target_panel"] or prev["start_panel"])
+        for prev, nxt in zip(questions, questions[1:]))
+    check("题链沿面板切换衔接", chained)
+
+    # 从已保存新版反查正确按法（仅测试侧；浏览器题面拿不到 keys）
+    def correct_keys(q):
+        bindings = practice_doc["new"]["panels"][q["start_panel"]]["bindings"]
+        return next(b["keys"] for b in bindings
+                    if b["command"] == q["command"]
+                    and (b["target"] or None) == (q["target_panel"] or None))
+
+    good_grade = call("POST", "/api/practice/grade", {
+        "question": {"start_panel": "edit", "command": "保存译文", "target_panel": None},
+        "keys": ["s"]})["result"]
+    check("逐题判定：正确按法通过", good_grade["correct"] is True
+          and good_grade["actual"]["command"] == "保存译文")
+    bad_grade = call("POST", "/api/practice/grade", {
+        "question": {"start_panel": "edit", "command": "保存译文", "target_panel": None},
+        "keys": ["x"]})["result"]
+    check("逐题判定：错误命令不通过且留在原题",
+          bad_grade["correct"] is False and bad_grade["actual"]["command"] == "剪切选中译文")
+    over = call("POST", "/api/practice/grade", {
+        "question": {"start_panel": "edit", "command": "保存译文", "target_panel": None},
+        "keys": ["a", "b", "c"]}, expect_status=400)
+    check("每题最多两键：三键返回 400", any("最多输入 2 键" in e for e in over["errors"]))
+
+    answers = [correct_keys(q) for q in questions]
+    ok_submit = call("POST", "/api/practice/submit",
+                     {"questions": questions, "answers": answers})["verdict"]
+    check("整组答对交卷：全部通过才完成",
+          ok_submit["completed"] is True and ok_submit["passed"] == len(questions))
+
+    # 练习途中改键并保存 -> 交卷重判采用新保存版：改名让第 1 题命令不符
+    import copy
+    changed = copy.deepcopy(practice_doc)
+    q0 = questions[0]
+    for b in changed["new"]["panels"][q0["start_panel"]]["bindings"]:
+        if b["command"] == q0["command"]:
+            b["command"] = "改键后的命令名"
+    call("PUT", "/api/document", {"document": changed})
+    changed_submit = call("POST", "/api/practice/submit",
+                          {"questions": questions, "answers": answers})["verdict"]
+    check("改键保存后交卷：按新保存版重判，第 1 题失败",
+          changed_submit["completed"] is False and changed_submit["first_failure"] == 0
+          and changed_submit["results"][0]["status"] == "wrong")
+
+    # 失效题：清空第 1 题起始面板命令 -> 该题及之后全部作废
+    reset2 = call("POST", "/api/document/reset")["document"]
+    gen2 = call("POST", "/api/practice/questions",
+                {"start_panel": "edit", "count": 4, "seed": 7})
+    questions2 = gen2["practice"]["questions"]
+    answers2 = []
+    for q in questions2:
+        bindings = reset2["new"]["panels"][q["start_panel"]]["bindings"]
+        answers2.append(next(b["keys"] for b in bindings
+                             if b["command"] == q["command"]
+                             and (b["target"] or None) == (q["target_panel"] or None)))
+    dead_doc = copy.deepcopy(reset2)
+    dead_doc["new"]["panels"][questions2[0]["start_panel"]]["bindings"] = []
+    call("PUT", "/api/document", {"document": dead_doc})
+    void_submit = call("POST", "/api/practice/submit",
+                       {"questions": questions2, "answers": answers2})["verdict"]
+    check("失效题作废该题及之后成绩",
+          void_submit["completed"] is False and void_submit["first_failure"] == 0
+          and void_submit["results"][0]["status"] == "invalid"
+          and all(r["voided"] for r in void_submit["results"]))
+
+    # 空面板出题报错（提示重新选题）
+    call("POST", "/api/document/reset")
+    empty_panel_doc = copy.deepcopy(call("GET", "/api/document")["document"])
+    empty_panel_doc["new"]["panels"]["find"]["bindings"] = []
+    call("PUT", "/api/document", {"document": empty_panel_doc})
+    no_cmd = call("POST", "/api/practice/questions",
+                  {"start_panel": "find", "count": 3}, expect_status=400)
+    check("无可用命令的面板出题返回 400 并提示换面板",
+          any("没有可用命令" in e for e in no_cmd["errors"]))
+
+    # 收尾：恢复示例数据，保证仓库数据文件回到内置示例
+    final_reset = call("POST", "/api/document/reset")
+    check("收尾恢复示例数据",
+          final_reset["document"]["new"]["panels"]["edit"]["bindings"][0]["command"] == "保存译文")
+
     print(f"\n冒烟结果：{PASS} 通过，{FAIL} 失败")
     return 1 if FAIL else 0
 
